@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Tourist Safety Monitoring System</title>
+
+
+    <!-- Leaflet CSS -->
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            margin: 0;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #eef2f5;
+
+            color: #222;
+        }
+
+
+        /* ================================
+           HEADER
+        ================================= */
+
+        header {
+
+            background: #073f2d;
+
+            color: white;
+
+            text-align: center;
+
+            padding: 25px 15px;
+        }
+
+
+        header h1 {
+
+            margin: 0;
+
+            font-size: 32px;
+        }
+
+
+        header p {
+
+            margin: 8px 0 0;
+
+            font-size: 17px;
+        }
+
+
+        /* ================================
+           CONNECTION
+        ================================= */
+
+        #connection {
+
+            background: white;
+
+            text-align: center;
+
+            padding: 15px;
+
+            font-size: 18px;
+
+            font-weight: bold;
+        }
+
+
+        .connected {
+
+            color: #0a9f4f;
+        }
+
+
+        .disconnected {
+
+            color: #e53935;
+        }
+
+
+        /* ================================
+           MAIN CONTAINER
+        ================================= */
+
+        .container {
+
+            width: 95%;
+
+            max-width: 1400px;
+
+            margin: 20px auto;
+        }
+
+
+        /* ================================
+           MAP + SUMMARY
+        ================================= */
+
+        .top-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                2fr 1fr;
+
+            gap: 20px;
+
+            margin-bottom: 20px;
+        }
+
+
+        #map {
+
+            height: 450px;
+
+            border-radius: 12px;
+
+            border: 2px solid #ddd;
+
+            background: white;
+        }
+
+
+        .summary {
+
+            background: white;
+
+            padding: 20px;
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 2px 8px
+                rgba(0,0,0,0.08);
+        }
+
+
+        .summary h2 {
+
+            margin-top: 0;
+        }
+
+
+        .stat {
+
+            padding: 15px;
+
+            margin: 10px 0;
+
+            border-radius: 8px;
+
+            background: #f5f7f8;
+
+            font-size: 18px;
+        }
+
+
+        .stat strong {
+
+            font-size: 25px;
+        }
+
+
+        /* ================================
+           EMERGENCY ALERT PANEL
+        ================================= */
+
+        .alert-panel {
+
+            background: white;
+
+            border-radius: 12px;
+
+            padding: 18px;
+
+            margin-bottom: 20px;
+
+            box-shadow:
+                0 2px 8px
+                rgba(0,0,0,0.08);
+
+            border-left:
+                6px solid #dc2626;
+        }
+
+
+        .alert-panel h2 {
+
+            margin-top: 0;
+
+            color: #b91c1c;
+        }
+
+
+        .alert-item {
+
+            background: #fee2e2;
+
+            border-radius: 8px;
+
+            padding: 12px;
+
+            margin-top: 10px;
+
+            border:
+                1px solid #fecaca;
+        }
+
+
+        .alert-item strong {
+
+            color: #991b1b;
+        }
+
+
+        .no-alert {
+
+            color: #15803d;
+
+            background: #dcfce7;
+
+            padding: 12px;
+
+            border-radius: 8px;
+        }
+
+
+        /* ================================
+           TOURIST SECTION
+        ================================= */
+
+        .section-title {
+
+            margin:
+                25px 0 15px;
+        }
+
+
+        .tourists {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(280px, 1fr)
+                );
+
+            gap: 15px;
+        }
+
+
+        /* ================================
+           TOURIST CARD
+        ================================= */
+
+        .tourist-card {
+
+            background: white;
+
+            border-radius: 12px;
+
+            padding: 18px;
+
+            border-left:
+                6px solid #16a34a;
+
+            box-shadow:
+                0 2px 8px
+                rgba(0,0,0,0.08);
+        }
+
+
+        .tourist-card.warning {
+
+            border-left-color:
+                #f59e0b;
+        }
+
+
+        .tourist-card.danger {
+
+            border-left-color:
+                #dc2626;
+
+            box-shadow:
+                0 0 12px
+                rgba(220,38,38,0.25);
+        }
+
+
+        /* ================================
+           TOURIST HEADER
+        ================================= */
+
+        .tourist-header {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            margin-bottom: 12px;
+        }
+
+
+        .tourist-header h3 {
+
+            margin: 0;
+        }
+
+
+        /* ================================
+           RISK BADGES
+        ================================= */
+
+        .risk {
+
+            padding:
+                5px 10px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: bold;
+        }
+
+
+        .safe {
+
+            background:
+                #dcfce7;
+
+            color:
+                #166534;
+        }
+
+
+        .warning-risk {
+
+            background:
+                #fef3c7;
+
+            color:
+                #92400e;
+        }
+
+
+        .danger-risk {
+
+            background:
+                #fee2e2;
+
+            color:
+                #991b1b;
+        }
+
+
+        /* ================================
+           DATA ROW
+        ================================= */
+
+        .data-row {
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            padding:
+                7px 0;
+
+            border-bottom:
+                1px solid #eee;
+        }
+
+
+        .data-row:last-child {
+
+            border-bottom:
+                none;
+        }
+
+
+        .label {
+
+            color: #666;
+        }
+
+
+        .value {
+
+            font-weight: bold;
+        }
+
+
+        /* ================================
+           FOOTER
+        ================================= */
+
+        footer {
+
+            text-align: center;
+
+            padding: 25px;
+
+            color: #666;
+        }
+
+
+        /* ================================
+           MOBILE
+        ================================= */
+
+        @media (max-width: 800px) {
+
+            .top-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            header h1 {
+
+                font-size: 24px;
+            }
+
+
+            #map {
+
+                height: 350px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =================================
+         HEADER
+    ================================== -->
+
+    <header>
+
+        <h1>
+            🚨 Smart Tourist Safety Monitoring System
+        </h1>
+
+        <p>
+            Live IoT Tourist Monitoring Dashboard
+        </p>
+
+    </header>
+
+
+    <!-- =================================
+         CONNECTION STATUS
+    ================================== -->
+
+    <div
+        id="connection"
+        class="disconnected"
+    >
+
+        🔴 Connecting to IoT Server...
+
+    </div>
+
+
+    <!-- =================================
+         MAIN
+    ================================== -->
+
+    <div class="container">
+
+
+        <!-- ==============================
+             MAP + SYSTEM OVERVIEW
+        =============================== -->
+
+        <div class="top-grid">
+
+
+            <!-- MAP -->
+
+            <div id="map"></div>
+
+
+            <!-- SYSTEM OVERVIEW -->
+
+            <div class="summary">
+
+                <h2>
+                    📊 System Overview
+                </h2>
+
+
+                <div class="stat">
+
+                    👥 Tourists
+
+                    <br>
+
+                    <strong id="totalTourists">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="stat">
+
+                    🟢 Safe
+
+                    <br>
+
+                    <strong id="safeCount">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="stat">
+
+                    🟡 Warning
+
+                    <br>
+
+                    <strong id="warningCount">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div class="stat">
+
+                    🔴 Emergency
+
+                    <br>
+
+                    <strong id="dangerCount">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==============================
+             TOURIST SECTION TITLE
+        =============================== -->
+
+        <h2 class="section-title">
+
+            👥 Live Tourist Monitoring
+
+        </h2>
+
+
+        <!-- ==============================
+             TOURIST CARDS
+        =============================== -->
+
+        <div
+            id="tourists"
+            class="tourists"
+        >
+
+            <p>
+                Waiting for tourist data...
+            </p>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =================================
+         FOOTER
+    ================================== -->
+
+    <footer>
+
+        Smart Tourist Safety Monitoring System
+        |
+        IoT Simulation
+
+    </footer>
+
+
+
+    <!-- =================================
+         LEAFLET JS
+    ================================== -->
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+
+
+    <script>
+
+
+        /* ==================================
+           MAP
+        ================================== */
+
+
+        const map =
+            L.map("map").setView(
+                [11.34, 76.78],
+                14
+            );
+
+
+        L.tileLayer(
+
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+            {
+
+                maxZoom: 19,
+
+                attribution:
+                    "&copy; OpenStreetMap contributors"
+
+            }
+
+        ).addTo(map);
+
+
+        // Store map markers
+
+        const markers = {};
+
+
+
+        /* ==================================
+           CONNECTION STATUS
+        ================================== */
+
+
+        const connectionBox =
+            document.getElementById(
+                "connection"
+            );
+
+
+        function setConnected() {
+
+            connectionBox.className =
+                "connected";
+
+            connectionBox.innerHTML =
+                "🟢 Connected to IoT Server";
+
+        }
+
+
+        function setDisconnected() {
+
+            connectionBox.className =
+                "disconnected";
+
+            connectionBox.innerHTML =
+                "🔴 Disconnected from IoT Server";
+
+        }
+
+
+
+        /* ==================================
+           DISPLAY TOURISTS
+        ================================== */
+
+
+        function displayTourists(tourists) {
+
+
+            const container =
+                document.getElementById(
+                    "tourists"
+                );
+
+
+            container.innerHTML = "";
+
+
+            let safe = 0;
+
+            let warning = 0;
+
+            let danger = 0;
+
+
+            let emergencyTourists = [];
+
+
+
+            /* ===============================
+               PROCESS EVERY TOURIST
+            ================================ */
+
+
+            tourists.forEach(
+                tourist => {
+
+
+                    const heartRate =
+                        Number(
+                            tourist.heart_rate
+                        );
+
+
+                    const temperature =
+                        Number(
+                            tourist.temperature
+                        );
+
+
+                    const battery =
+                        Number(
+                            tourist.battery
+                        );
+
+
+                    let risk =
+                        "SAFE";
+
+
+                    /* =========================
+                       EMERGENCY
+                    ========================== */
+
+
+                    if (
+
+                        tourist.sos === true ||
+
+                        heartRate >= 130 ||
+
+                        temperature >= 39
+
+                    ) {
+
+                        risk =
+                            "EMERGENCY";
+
+                    }
+
+
+                    /* =========================
+                       WARNING
+                    ========================== */
+
+
+                    else if (
+
+                        heartRate >= 110 ||
+
+                        heartRate < 50 ||
+
+                        temperature >= 38 ||
+
+                        battery <= 20
+
+                    ) {
+
+                        risk =
+                            "WARNING";
+
+                    }
+
+
+                    /* =========================
+                       COUNTERS
+                    ========================== */
+
+
+                    if (
+                        risk === "SAFE"
+                    ) {
+
+                        safe++;
+
+                    }
+
+                    else if (
+                        risk === "WARNING"
+                    ) {
+
+                        warning++;
+
+                    }
+
+                    else {
+
+                        danger++;
+
+                        emergencyTourists.push(
+                            tourist
+                        );
+
+                    }
+
+
+
+                    /* =========================
+                       CARD CLASS
+                    ========================== */
+
+
+                    let cardClass =
+                        "tourist-card";
+
+
+                    if (
+                        risk === "WARNING"
+                    ) {
+
+                        cardClass +=
+                            " warning";
+
+                    }
+
+
+                    if (
+                        risk === "EMERGENCY"
+                    ) {
+
+                        cardClass +=
+                            " danger";
+
+                    }
+
+
+
+                    /* =========================
+                       RISK CLASS
+                    ========================== */
+
+
+                    let riskClass =
+                        "safe";
+
+
+                    if (
+                        risk === "WARNING"
+                    ) {
+
+                        riskClass =
+                            "warning-risk";
+
+                    }
+
+
+                    if (
+                        risk === "EMERGENCY"
+                    ) {
+
+                        riskClass =
+                            "danger-risk";
+
+                    }
+
+
+
+                    /* =========================
+                       ALERT MESSAGE
+                    ========================== */
+
+
+                    let alertMessage =
+                        "Normal";
+
+
+                    if (
+                        risk === "WARNING"
+                    ) {
+
+
+                        if (
+                            battery <= 20
+                        ) {
+
+                            alertMessage =
+                                "Low Battery";
+
+                        }
+
+                        else if (
+                            heartRate >= 110
+                        ) {
+
+                            alertMessage =
+                                "High Heart Rate";
+
+                        }
+
+                        else if (
+                            heartRate < 50
+                        ) {
+
+                            alertMessage =
+                                "Low Heart Rate";
+
+                        }
+
+                        else if (
+                            temperature >= 38
+                        ) {
+
+                            alertMessage =
+                                "High Temperature";
+
+                        }
+
+                    }
+
+
+                    if (
+                        risk === "EMERGENCY"
+                    ) {
+
+
+                        if (
+                            tourist.sos === true
+                        ) {
+
+                            alertMessage =
+                                "SOS ACTIVATED";
+
+                        }
+
+                        else if (
+                            heartRate >= 130
+                        ) {
+
+                            alertMessage =
+                                "Critical Heart Rate";
+
+                        }
+
+                        else if (
+                            temperature >= 39
+                        ) {
+
+                            alertMessage =
+                                "Critical Temperature";
+
+                        }
+
+                        else {
+
+                            alertMessage =
+                                "Possible Emergency";
+
+                        }
+
+                    }
+
+
+
+                    /* =========================
+                       CREATE TOURIST CARD
+                    ========================== */
+
+
+                    const card =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    card.className =
+                        cardClass;
+
+
+                    card.innerHTML = `
+
+
+                        <div class="tourist-header">
+
+                            <h3>
+                                👤 ${tourist.name}
+                            </h3>
+
+                            <span
+                                class="risk ${riskClass}"
+                            >
+
+                                ${risk}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="data-row">
+
+                            <span class="label">
+
+                                ❤️ Heart Rate
+
+                            </span>
+
+                            <span class="value">
+
+                                ${heartRate} BPM
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="data-row">
+
+                            <span class="label">
+
+                                🌡️ Temperature
+
+                            </span>
+
+                            <span class="value">
+
+                                ${temperature} °C
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="data-row">
+
+                            <span class="label">
+
+                                🔋 Battery
+
+                            </span>
+
+                            <span class="value">
+
+                                ${battery}%
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="data-row">
+
+                            <span class="label">
+
+                                📍 Latitude
+
+                            </span>
+
+                            <span class="value">
+
+                                ${Number(
+                                    tourist.latitude
+                                ).toFixed(5)}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="data-row">
+
+                            <span class="label">
+
+                                📍 Longitude
+
+                            </span>
+
+                            <span class="value">
+
+                                ${Number(
+                                    tourist.longitude
+                                ).toFixed(5)}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="data-row">
+
+                            <span class="label">
+
+                                🚨 SOS
+
+                            </span>
+
+                            <span class="value">
+
+                                ${
+                                    tourist.sos
+                                        ? "🚨 YES"
+                                        : "NO"
+                                }
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="data-row">
+
+                            <span class="label">
+
+                                ⚠️ Alert
+
+                            </span>
+
+                            <span class="value">
+
+                                ${alertMessage}
+
+                            </span>
+
+                        </div>
+
+                    `;
+
+
+                    container.appendChild(
+                        card
+                    );
+
+
+
+                    /* =========================
+                       MAP MARKER
+                    ========================== */
+
+
+                    let markerColor =
+                        "green";
+
+
+                    if (
+                        risk === "WARNING"
+                    ) {
+
+                        markerColor =
+                            "orange";
+
+                    }
+
+
+                    if (
+                        risk === "EMERGENCY"
+                    ) {
+
+                        markerColor =
+                            "red";
+
+                    }
+
+
+
+                    /* =========================
+                       CREATE MARKER
+                    ========================== */
+
+
+                    if (
+                        !markers[tourist.id]
+                    ) {
+
+
+                        markers[tourist.id] =
+                            L.circleMarker(
+
+                                [
+                                    Number(
+                                        tourist.latitude
+                                    ),
+
+                                    Number(
+                                        tourist.longitude
+                                    )
+                                ],
+
+                                {
+
+                                    radius:
+                                        risk ===
+                                        "EMERGENCY"
+                                            ? 12
+                                            : 9,
+
+                                    color:
+                                        markerColor,
+
+                                    fillColor:
+                                        markerColor,
+
+                                    fillOpacity:
+                                        0.8,
+
+                                    weight:
+                                        risk ===
+                                        "EMERGENCY"
+                                            ? 4
+                                            : 2
+
+                                }
+
+                            ).addTo(map);
+
+                    }
+
+
+                    /* =========================
+                       UPDATE MARKER
+                    ========================== */
+
+
+                    else {
+
+
+                        markers[
+                            tourist.id
+                        ].setLatLng(
+
+                            [
+
+                                Number(
+                                    tourist.latitude
+                                ),
+
+                                Number(
+                                    tourist.longitude
+                                )
+
+                            ]
+
+                        );
+
+
+                        markers[
+                            tourist.id
+                        ].setStyle({
+
+                            color:
+                                markerColor,
+
+                            fillColor:
+                                markerColor,
+
+                            radius:
+                                risk ===
+                                "EMERGENCY"
+                                    ? 12
+                                    : 9,
+
+                            weight:
+                                risk ===
+                                "EMERGENCY"
+                                    ? 4
+                                    : 2
+
+                        });
+
+                    }
+
+
+
+                    /* =========================
+                       POPUP
+                    ========================== */
+
+
+                    markers[
+                        tourist.id
+                    ].bindPopup(`
+
+                        <b>
+                            ${tourist.name}
+                        </b>
+
+                        <br><br>
+
+                        ❤️ Heart Rate:
+                        ${heartRate} BPM
+
+                        <br>
+
+                        🌡️ Temperature:
+                        ${temperature} °C
+
+                        <br>
+
+                        🔋 Battery:
+                        ${battery}%
+
+                        <br>
+
+                        🚨 SOS:
+                        ${
+                            tourist.sos
+                                ? "YES"
+                                : "NO"
+                        }
+
+                        <br>
+
+                        ⚠️ Status:
+                        <b>
+                            ${risk}
+                        </b>
+
+                        <br>
+
+                        📢 Alert:
+                        ${alertMessage}
+
+                    `);
+
+
+                }
+            );
+
+
+
+            /* ==================================
+               UPDATE SYSTEM OVERVIEW
+            ================================== */
+
+
+            document.getElementById(
+                "totalTourists"
+            ).textContent =
+                tourists.length;
+
+
+            document.getElementById(
+                "safeCount"
+            ).textContent =
+                safe;
+
+
+            document.getElementById(
+                "warningCount"
+            ).textContent =
+                warning;
+
+
+            document.getElementById(
+                "dangerCount"
+            ).textContent =
+                danger;
+
+
+
+            /* ==================================
+               EMERGENCY ALERT PANEL
+            ================================== */
+
+
+            const oldPanel =
+                document.getElementById(
+                    "alertPanel"
+                );
+
+
+            if (oldPanel) {
+
+                oldPanel.remove();
+
+            }
+
+
+            const alertPanel =
+                document.createElement(
+                    "div"
+                );
+
+
+            alertPanel.id =
+                "alertPanel";
+
+
+            alertPanel.className =
+                "alert-panel";
+
+
+
+            /* ===============================
+               NO EMERGENCY
+            ================================ */
+
+
+            if (
+                emergencyTourists.length === 0
+            ) {
+
+
+                alertPanel.innerHTML = `
+
+                    <h2>
+                        🚨 Active Emergency Alerts
+                    </h2>
+
+                    <div class="no-alert">
+
+                        🟢 No active emergencies.
+                        All tourists are currently safe.
+
+                    </div>
+
+                `;
+
+            }
+
+
+
+            /* ===============================
+               EMERGENCY EXISTS
+            ================================ */
+
+
+            else {
+
+
+                alertPanel.innerHTML = `
+
+                    <h2>
+                        🚨 Active Emergency Alerts
+                    </h2>
+
+                `;
+
+
+                emergencyTourists.forEach(
+                    tourist => {
+
+
+                        let reason =
+                            "Possible health emergency";
+
+
+                        if (
+                            tourist.sos === true
+                        ) {
+
+                            reason =
+                                "SOS button activated";
+
+                        }
+
+                        else if (
+                            Number(
+                                tourist.heart_rate
+                            ) >= 130
+                        ) {
+
+                            reason =
+                                "Critical heart rate detected";
+
+                        }
+
+                        else if (
+                            Number(
+                                tourist.temperature
+                            ) >= 39
+                        ) {
+
+                            reason =
+                                "Critical temperature detected";
+
+                        }
+
+
+                        alertPanel.innerHTML += `
+
+                            <div class="alert-item">
+
+                                <strong>
+
+                                    🚨 ${tourist.name}
+
+                                </strong>
+
+                                <br><br>
+
+                                <b>
+                                    Reason:
+                                </b>
+
+                                ${reason}
+
+                                <br>
+
+                                ❤️ Heart Rate:
+
+                                ${tourist.heart_rate}
+                                BPM
+
+                                <br>
+
+                                🌡️ Temperature:
+
+                                ${tourist.temperature}
+                                °C
+
+                                <br>
+
+                                🔋 Battery:
+
+                                ${tourist.battery}%
+
+                                <br>
+
+                                📍 Location:
+
+                                ${Number(
+                                    tourist.latitude
+                                ).toFixed(5)},
+
+                                ${Number(
+                                    tourist.longitude
+                                ).toFixed(5)}
+
+                            </div>
+
+                        `;
+
+                    }
+                );
+
+            }
+
+
+
+            /* ==================================
+               INSERT ALERT PANEL
+            ================================== */
+
+
+            const touristTitle =
+                document.querySelector(
+                    ".section-title"
+                );
+
+
+            touristTitle.parentNode.insertBefore(
+
+                alertPanel,
+
+                touristTitle
+
+            );
+
+        }
+
+
+
+        /* ==================================
+           WEBSOCKET
+        ================================== */
+
+
+        let socket = null;
+
+
+        let reconnectTimer = null;
+
+
+        function connectWebSocket() {
+
+
+            const protocol =
+
+                window.location.protocol ===
+                "https:"
+
+                    ? "wss:"
+
+                    : "ws:";
+
+
+            const socketURL =
+
+                protocol +
+
+                "//" +
+
+                window.location.host +
+
+                "/ws";
+
+
+            console.log(
+                "Connecting to:",
+                socketURL
+            );
+
+
+            socket =
+                new WebSocket(
+                    socketURL
+                );
+
+
+
+            /* ===============================
+               CONNECTED
+            ================================ */
+
+
+            socket.onopen =
+                function () {
+
+
+                    console.log(
+                        "WebSocket connected"
+                    );
+
+
+                    setConnected();
+
+
+                    if (
+                        reconnectTimer
+                    ) {
+
+                        clearTimeout(
+                            reconnectTimer
+                        );
+
+                    }
+
+                };
+
+
+
+            /* ===============================
+               MESSAGE
+            ================================ */
+
+
+            socket.onmessage =
+                function (event) {
+
+
+                    try {
+
+
+                        const data =
+                            JSON.parse(
+                                event.data
+                            );
+
+
+                        if (
+                            data.tourists
+                        ) {
+
+
+                            displayTourists(
+                                data.tourists
+                            );
+
+                        }
+
+
+                    }
+
+                    catch (error) {
+
+
+                        console.error(
+                            "Invalid WebSocket data:",
+                            error
+                        );
+
+                    }
+
+                };
+
+
+
+            /* ===============================
+               ERROR
+            ================================ */
+
+
+            socket.onerror =
+                function (error) {
+
+
+                    console.error(
+                        "WebSocket error:",
+                        error
+                    );
+
+                };
+
+
+
+            /* ===============================
+               CLOSED
+            ================================ */
+
+
+            socket.onclose =
+                function () {
+
+
+                    console.log(
+                        "WebSocket disconnected"
+                    );
+
+
+                    setDisconnected();
+
+
+                    reconnectTimer =
+                        setTimeout(
+
+                            connectWebSocket,
+
+                            3000
+
+                        );
+
+                };
+
+        }
+
+
+
+        /* ==================================
+           REST FALLBACK
+        ================================== */
+
+
+        async function getTouristsUsingREST() {
+
+
+            try {
+
+
+                const response =
+                    await fetch(
+                        "/tourists"
+                    );
+
+
+                if (
+                    !response.ok
+                ) {
+
+                    throw new Error(
+                        "Server returned " +
+                        response.status
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                if (
+                    data.tourists
+                ) {
+
+
+                    displayTourists(
+                        data.tourists
+                    );
+
+
+                    setConnected();
+
+                }
+
+            }
+
+
+            catch (error) {
+
+
+                console.error(
+                    "REST connection failed:",
+                    error
+                );
+
+
+                /*
+                 * Don't immediately show
+                 * disconnected if WebSocket
+                 * is working.
+                 */
+
+                if (
+                    !socket ||
+                    socket.readyState !==
+                    WebSocket.OPEN
+                ) {
+
+                    setDisconnected();
+
+                }
+
+            }
+
+        }
+
+
+
+        /* ==================================
+           START APPLICATION
+        ================================== */
+
+
+        connectWebSocket();
+
+
+        /*
+         * Backup REST request every 2 seconds
+         */
+
+        setInterval(
+
+            getTouristsUsingREST,
+
+            2000
+
+        );
+
+
+    </script>
+
+
+</body>
+
+</html>
